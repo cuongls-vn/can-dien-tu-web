@@ -85,7 +85,7 @@ export const fallbackSiteSettings: SiteSettings = {
     {
       id: 'fast',
       title: 'Mua bán nhanh chóng',
-      description: 'Tư vấn/hướng dẫn chọn đúng mức cân, báo giá minh bạch trong 5 phút qua Hotline & Zalo.',
+      description: 'Tư vấn chọn đúng mức cân, báo giá minh bạch trong 5 phút qua Hotline & Zalo.',
       icon: 'bolt'
     },
     {
