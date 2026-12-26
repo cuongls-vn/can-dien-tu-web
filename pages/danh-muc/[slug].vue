@@ -2,7 +2,7 @@
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
 
-const { settings, categories, products } = useStoreData()
+const { settings, categories, products, pending } = useStoreData()
 
 const currentCategory = computed(() =>
   categories.value.find(c => c.slug === slug.value) || null
@@ -23,6 +23,7 @@ useHead(() => ({
   <ProductCatalog
     :products="products"
     :categories="categories"
+    :loading="pending"
     :initial-category-slug="slug"
     :page-title="currentCategory?.name || 'Danh mục sản phẩm'"
     :page-description="currentCategory?.description"

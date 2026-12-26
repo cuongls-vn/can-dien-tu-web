@@ -2,7 +2,7 @@
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
 
-const { settings, products } = useStoreData()
+const { settings, products, pending } = useStoreData()
 
 const product = computed(() => products.value.find(p => p.slug === slug.value) || null)
 
@@ -42,8 +42,29 @@ useHead(() => ({
 
 <template>
   <div class="container-app py-8 sm:py-10">
+    <!-- Skeleton loading khi mở trực tiếp đường dẫn sản phẩm mới từ Contentful -->
+    <div v-if="pending" class="card-surface grid animate-pulse grid-cols-1 gap-8 p-5 sm:p-8 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="aspect-square rounded-xl bg-slate-200" />
+      </div>
+      <div class="space-y-4 lg:col-span-7">
+        <div class="h-5 w-1/3 rounded bg-slate-100" />
+        <div class="h-8 w-4/5 rounded bg-slate-200" />
+        <div class="h-14 w-full rounded-xl bg-slate-100" />
+        <div class="space-y-2">
+          <div class="h-4 w-full rounded bg-slate-100" />
+          <div class="h-4 w-5/6 rounded bg-slate-100" />
+          <div class="h-4 w-2/3 rounded bg-slate-100" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2">
+          <div class="h-12 rounded-lg bg-slate-200" />
+          <div class="h-12 rounded-lg bg-slate-200" />
+        </div>
+      </div>
+    </div>
+
     <!-- Product not found -->
-    <div v-if="!product" class="card-surface mx-auto max-w-lg p-10 text-center">
+    <div v-else-if="!product" class="card-surface mx-auto max-w-lg p-10 text-center">
       <h1 class="text-xl font-extrabold text-brand-900">Không tìm thấy sản phẩm</h1>
       <p class="mt-2 text-sm text-slate-600">Sản phẩm có thể đã thay đổi đường dẫn hoặc ngừng kinh doanh.</p>
       <NuxtLink to="/san-pham" class="btn-primary mt-5">Quay lại cửa hàng</NuxtLink>

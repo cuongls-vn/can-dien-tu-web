@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { settings, categories, products } = useStoreData()
+const { settings, categories, products, pending } = useStoreData()
 
 const featuredCategories = computed(() =>
   categories.value.filter(c => c.featured !== false).slice(0, 8)
@@ -40,7 +40,18 @@ useHead(() => ({
           <AppIcon name="arrow-right" class="h-4 w-4" />
         </NuxtLink>
       </div>
-      <CategoryGrid :categories="featuredCategories" />
+      <div v-if="pending" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div
+          v-for="n in 8"
+          :key="`cat-sk-${n}`"
+          class="card-surface animate-pulse p-4"
+        >
+          <div class="mb-3 aspect-[4/3] rounded-lg bg-slate-200" />
+          <div class="h-4 w-3/4 rounded bg-slate-200" />
+          <div class="mt-2 h-3 w-full rounded bg-slate-100" />
+        </div>
+      </div>
+      <CategoryGrid v-else :categories="featuredCategories" />
     </section>
 
     <!-- Sản phẩm bán chạy -->
@@ -62,7 +73,25 @@ useHead(() => ({
           </NuxtLink>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div v-if="pending" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            v-for="n in 4"
+            :key="`prod-sk-${n}`"
+            class="card-surface animate-pulse overflow-hidden"
+          >
+            <div class="aspect-square bg-slate-200" />
+            <div class="space-y-3 p-4">
+              <div class="h-3 w-1/2 rounded bg-slate-100" />
+              <div class="h-4 w-full rounded bg-slate-200" />
+              <div class="h-5 w-2/3 rounded bg-slate-200" />
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="h-8 rounded-lg bg-slate-100" />
+                <div class="h-8 rounded-lg bg-slate-200" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <ProductCard v-for="product in bestSellerProducts" :key="product.id" :product="product" />
         </div>
       </div>

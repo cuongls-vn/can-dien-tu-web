@@ -8,6 +8,7 @@ const props = defineProps<{
   initialCategorySlug?: string
   pageTitle?: string
   pageDescription?: string
+  loading?: boolean
 }>()
 
 const route = useRoute()
@@ -244,10 +245,13 @@ const activeCategoryName = computed(() => {
         <!-- Toolbar -->
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
           <p class="text-sm text-slate-600">
-            Hiển thị <strong class="text-brand-900">{{ filteredProducts.length }}</strong> sản phẩm
-            <span v-if="searchQuery.trim()">
-              cho từ khóa "<strong>{{ searchQuery.trim() }}</strong>"
-            </span>
+            <template v-if="loading">Đang tải danh sách sản phẩm mới nhất...</template>
+            <template v-else>
+              Hiển thị <strong class="text-brand-900">{{ filteredProducts.length }}</strong> sản phẩm
+              <span v-if="searchQuery.trim()">
+                cho từ khóa "<strong>{{ searchQuery.trim() }}</strong>"
+              </span>
+            </template>
           </p>
           <div class="flex items-center gap-2">
             <label for="sort-select" class="text-xs font-medium text-slate-500">Sắp xếp:</label>
@@ -264,8 +268,28 @@ const activeCategoryName = computed(() => {
           </div>
         </div>
 
+        <!-- Skeleton loading khi tải lần đầu từ Contentful -->
+        <div v-if="loading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div
+            v-for="n in 6"
+            :key="`catalog-sk-${n}`"
+            class="card-surface animate-pulse overflow-hidden"
+          >
+            <div class="aspect-square bg-slate-200" />
+            <div class="space-y-3 p-4">
+              <div class="h-3 w-1/2 rounded bg-slate-100" />
+              <div class="h-4 w-full rounded bg-slate-200" />
+              <div class="h-5 w-2/3 rounded bg-slate-200" />
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="h-8 rounded-lg bg-slate-100" />
+                <div class="h-8 rounded-lg bg-slate-200" />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Grid -->
-        <div v-if="filteredProducts.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div v-else-if="filteredProducts.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <ProductCard v-for="product in filteredProducts" :key="product.id" :product="product" />
         </div>
 

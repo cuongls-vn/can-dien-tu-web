@@ -1,11 +1,11 @@
-import { fallbackCategories, fallbackProducts } from './data/fallbackData'
-
-const staticProductRoutes = fallbackProducts.map(p => `/san-pham/${p.slug}`)
-const staticCategoryRoutes = fallbackCategories.map(c => `/danh-muc/${c.slug}`)
-
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
   devtools: { enabled: true },
+
+  // Chế độ SPA (Client-side Rendering) + build tĩnh:
+  // Mỗi khi thêm/sửa/Publish sản phẩm trên Contentful, trình duyệt tự động tải
+  // dữ liệu mới nhất ngay lập tức mà KHÔNG cần chạy lại `npm run generate` hay deploy.
+  ssr: false,
 
   // Giữ cấu trúc thư mục gọn gàng ở root (app.vue, pages/, components/, composables/, types/, data/)
   srcDir: '.',
@@ -22,6 +22,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
+      // Đọc từ .env và nhúng vào cấu hình client để trình duyệt gọi trực tiếp Contentful Delivery API
       contentfulSpaceId: process.env.CONTENTFUL_SPACE_ID || '',
       contentfulAccessToken: process.env.CONTENTFUL_ACCESS_TOKEN || '',
       contentfulEnvironment: process.env.CONTENTFUL_ENVIRONMENT || 'master'
@@ -54,22 +55,9 @@ export default defineNuxtConfig({
     }
   },
 
-  // Cấu hình build tĩnh (SSG) tương thích hoàn toàn với Firebase Hosting gói miễn phí
+  // Xuất bộ file tĩnh (index.html + assets) vào `.output/public` tương thích gói miễn phí Firebase Hosting
   nitro: {
-    preset: 'static',
-    prerender: {
-      crawlLinks: true,
-      failOnError: false,
-      routes: [
-        '/',
-        '/san-pham',
-        '/dich-vu',
-        '/gioi-thieu',
-        '/lien-he',
-        ...staticCategoryRoutes,
-        ...staticProductRoutes
-      ]
-    }
+    preset: 'static'
   },
 
   typescript: {
