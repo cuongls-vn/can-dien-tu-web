@@ -1,0 +1,60 @@
+name: Build & Deploy Firebase Hosting
+
+on:
+  # 1. Tự động tạo link xem trước (Preview) mỗi khi mở hoặc cập nhật PR vào nhánh main
+  pull_request:
+    branches:
+      - main
+  # 2. Tự động deploy lên web chính thức (Live) khi PR được Merge (hoặc push thẳng) vào main
+  push:
+    branches:
+      - main
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    # Bỏ qua nếu PR đến từ người lạ (fork) để bảo mật Secrets
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Tai ma nguon tu GitHub
+        uses: actions/checkout@v4
+
+      - name: Cai dat Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Cai dat thu vien
+        run: npm ci
+
+      - name: Build website (Nuxt SSG)
+        env:
+          CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+          CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+        run: npm run generate
+
+      # Chạy khi tạo/cập nhật PR -> Deploy lên link Preview tạm thời (hết hạn sau 7 ngày)
+      - name: Deploy Preview Channel len Firebase Hosting
+        if: github.event_name == 'pull_request'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseToolsVersion: latest
+          entryPoint: .
+          expires: 1d
+        env:
+          FIREBASE_CLI_PREVIEWS: hostingchannels
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+
+      # Chạy khi Merge PR vào main -> Deploy lên trang chủ chính thức (Live)
+      - name: Deploy Live len Firebase Hosting
+        if: github.event_name == 'push'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseToolsVersion: latest
+          channelId: live
+          entryPoint: .
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
